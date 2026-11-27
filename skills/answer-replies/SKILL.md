@@ -53,7 +53,7 @@ Then work the verdict queue: `li_marked_conversations` with `outcome: "undecided
 
 Other marks:
 - Still open after you answered: `li_mark_reply_handled`. It records that the user did their part, not how it went. The thread also gets a chain (below).
-- "Try again in (month)": `li_snooze_reply` with `until`, and no chain: a dated snooze ends their chains. Nothing is sent when it expires.
+- "Try again in (month)", "next week": `li_snooze_reply` with `until`, and no chain: a dated snooze ends their chains. Nothing is sent when it expires, unless you add `resumeSequence: true`: then the rest of their campaign sequence goes on by itself on that date, with its usual gaps, and stops if they write again. For one specific message on that date instead: answer them, then a one-step chain whose step has `sendAt` (the date) instead of `delayDays`, and no snooze.
 - A thread not worth a verdict on the person: `li_mark_reviewed` with `conversationUrn`, `lastMessageAt` (the row's `lastActivityAt`), `decision` (e.g. `skip`, `vendor_pitch`, `no_action`) and `sessionLabel`.
 - Flagged threads: mark nothing.
 - Where the deal now stands (a call done, a proposal out, a trial started): `li_set_stage` with `profileUrls` and the stage; `call_done` takes `note`, `nextStep`, `owner` and `dueDate`. Then offer that stage's chain.
@@ -68,7 +68,7 @@ Their reply stops the campaign sequence, so after you answer nothing follows up 
 - Agreed to a call: the booking follow-up (`book-agreed-calls`), from `li_track_booking` until they book or it closes them.
 - Any other open thread where we spoke last and wait on them: a follow-up chain.
 - Never replied: their campaign sequence.
-- "Not now, try in (month)": `li_snooze_reply`, no chain.
+- "Not now, try in (month)": `li_snooze_reply`, no chain (with `resumeSequence: true` their campaign sequence owns the date), or one dated message: a one-step chain with `sendAt`.
 - A final verdict, do-not-contact, or flagged for the user: nobody.
 
 Start a chain after every reply that leaves the thread open: you answered a question, sent what they asked for, or made the ask and they have not said yes. Their next message stops it; you answer, and a new chain follows if the thread is open again. A step that sends by itself never carries the booking link (PoliteReach reads no calendar): it asks. Someone who holds the link and has not agreed gets the same chain with every step `draft`, so it goes out only after a calendar check (the `keep-warm-leads` routine). None when they agreed, booked, got a final verdict, were snoozed or were flagged. Check the row's `activeChain` first: replace it (`replaceExisting: true`) only when your reply changes what it should say, or when `endsAtNextPass` is true (they wrote since it started). A chain on another account (its `accountId` differs) is not replaced that way: leave it, or end it with `li_cancel_chain` first. The default shapes (which the user's outreach skill can override) and the steps are in `references/follow-up-task.md`; the same applies after a call, a no-show or a proposal. Show each reply with its chain: one yes covers both, so send, then `li_create_followup_chain` with `confirmChain: true`.

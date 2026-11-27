@@ -9,7 +9,7 @@ The full rules (stages, email steps, the warm queue) are in the `keep-warm-leads
 - They agreed to a call: the booking follow-up owns them, from `li_track_booking` until they book or it closes them. It alone nudges and closes them.
 - Any other open thread where we spoke last and wait on them: a follow-up chain.
 - They never replied: their campaign sequence (it stops when they reply).
-- "Not now, try in (month)": `li_snooze_reply` with `until`, no chain.
+- "Not now, try in (month)" / "next week": `li_snooze_reply` with `until`, no chain. Add `resumeSequence: true` when the user wants their campaign sequence to go on by itself on that date. For ONE message on that date: a one-step chain with `sendAt` instead, and no snooze (a dated snooze ends chains).
 - A final verdict, do-not-contact, or a thread flagged for the user: nobody.
 
 `li_track_booking` ends every active chain on the person (any account of the team) in the same write and says so (`chainsCanceled`, `chainNote`); `li_mark_booked` (a new booking) and `li_snooze_reply` (with a date) do the same. `li_cancel_chain` first is not needed. `li_create_followup_chain` refuses anyone who agreed to a call, and anyone with a call booked unless the chain is for an after-call stage (`no_show`, `call_done`, `proposal_sent`, `invited_not_activated`, `trial`). Someone only sent the booking link, who never agreed, is allowed: the booking follow-up never chases them, so the chain is their only follow-up. Its steps are all `draft`: PoliteReach reads no calendar, so a step sent by itself could chase someone who booked minutes ago. A draft step goes out only after the warm routine searched the calendar.

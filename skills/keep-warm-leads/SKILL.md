@@ -22,12 +22,14 @@ A chain is the next 1-4 touches for ONE person from ONE account, inside or outsi
 - A warm thread went quiet and the next move is to wait on them.
 - After a call (`call_done`), a no-show, a proposal, a trial start.
 - After the booking follow-up closed with no booking, for a later check-in.
-- Not while a campaign sequence still runs for them, not for a snoozed thread (`li_snooze_reply`), and not instead of booking nudges: someone who agreed to a call gets `li_track_booking` (the `book-agreed-calls` skill), which ends their chain. `li_create_followup_chain` refuses anyone who agreed, and anyone booked unless `stage` is an after-call stage (`no_show`, `call_done`, `proposal_sent`, `invited_not_activated`, `trial`).
+- "Write to me next week": one step with `sendAt` (the date) instead of `delayDays`.
+- Not while a campaign sequence still runs for them (or is parked to resume with `li_snooze_reply` `resumeSequence`: the chain is refused), not for a snoozed thread (`li_snooze_reply`), and not instead of booking nudges: someone who agreed to a call gets `li_track_booking` (the `book-agreed-calls` skill), which ends their chain. `li_create_followup_chain` refuses anyone who agreed, and anyone booked unless `stage` is an after-call stage (`no_show`, `call_done`, `proposal_sent`, `invited_not_activated`, `trial`).
 
 **Writing the steps:**
 - Start from the user's outreach skill (`references/stage-templates.md`): its "Follow-up after our reply" section for an answered thread, the stage's template for a stage. None there: the defaults in the `answer-replies` skill (`references/follow-up-task.md`).
 - Write each step for THIS person from the thread: their words, what was agreed, the next step. Every slot filled now; PoliteReach never writes text at send time.
 - `delayDays` (1-60) = days after OUR previous message to them on any channel (LinkedIn or a logged touch), then after the previous step. Each number is a GAP from the message before, and gaps strictly grow (for example 3, 4, 7 lands on days 3, 7 and 14). The last step is the close.
+- Or `sendAt` instead of `delayDays`, when they named a day ("next week", "after the 10th"): "2026-12-04" goes when the account's sending hours open that day (or the next day they open); an ISO time is that moment (still inside sending hours). 2 hours to 60 days ahead, at least a day after the step before; a message sent by hand meanwhile does not move it.
 - Each step: `channel` (`linkedin` or `email`), `mode` (`send` or `draft`), `text`.
   - `send`: LinkedIn only. Goes out by itself when due, inside the account's sending hours. Never send it by hand. Never with the booking link in it: PoliteReach reads no calendar, so a step that sends by itself could chase someone who just booked. It makes the ask from "The ask" in the user's outreach skill instead (for a call, "want to get on a call?"); the link goes in the reply to their yes.
   - Someone who holds the booking link and has not agreed: every step `draft`, so it goes out only after a calendar check (the warm routine searches the calendar before sending a draft step).

@@ -38,6 +38,7 @@ Call `li_list_accounts`.
 
 - Sending hours: `li_set_office_hours`. They hold invites and scheduled messages only, never a message the user sends now. `end` is exclusive (20 means up to 19:59). Prospects spread over timezones: `sendWindowMode: "prospect"` sends in each person's local hours (suggested: invites 8-11, messages 8-18); people with no known timezone use the account's hours. One market: convert that market's morning into the account's local hours and change only `start` and `end`. Never set the account's `timezone` to the prospects' zone: it is also the browser's timezone.
 - Booking link: `li_set_booking_settings` with `bookingUrls`. PoliteReach adds each recipient's name to the link itself. The follow-up pace is `nudgeScheduleDays` [2, 5, 10]: days after each message of ours, the last one the close (a nudge after 2 days, another 5 days later, a close 10 days after that).
+- Attendance check before a booked call: `li_set_booking_settings` with `attendanceCheck` (true/false) and `attendanceText` (their words; `{first}` and `{time}` are filled in; empty = the default). PoliteReach sends it itself about an hour before the call.
 - Invite cleanup: `li_set_auto_withdraw`. Explain first: a withdrawn invite blocks re-inviting that person for about three weeks and cannot be undone. Turn it on only on a clear yes.
 
 ## When something looks stuck

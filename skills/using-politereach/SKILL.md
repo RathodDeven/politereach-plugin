@@ -139,7 +139,7 @@ Every account-scoped tool takes `sessionLabel` (label, LinkedIn name, slug or me
 - `li_mark_booking_cancelled`: the event is gone or cancelled.
 - `li_bookings`: booked calls to compare with the calendar.
 - `li_booking_due`: who is due a nudge or a close. Never contact anyone in `excluded`; never lists someone a follow-up chain owns (counted in `excluded.activeChain`). `firstName`/`lastName` already come case-fixed.
-- `li_set_booking_settings`: booking links (`bookingUrls`), the follow-up pace (`nudgeScheduleDays`, default [2, 5, 10]: days after each message of ours, the last one the close; 1-4 numbers, 1-30, never shrinking), `cancelRecheckHours`, name prefill. The old `maxNudges`, `closeAfterDays` and `firstNudgeHours` are refused.
+- `li_set_booking_settings`: booking links (`bookingUrls`), the follow-up pace (`nudgeScheduleDays`, default [2, 5, 10]: days after each message of ours, the last one the close; 1-4 numbers, 1-30, never shrinking), `cancelRecheckHours`, name prefill. The old `maxNudges`, `closeAfterDays` and `firstNudgeHours` are refused. `attendanceCheck` + `attendanceText`: one LinkedIn message about an hour before a booked call asking them to confirm, in the user's words (`{first}`, `{time}`); off until the user says yes at setup; never a meeting link or a message after the start.
 - Nudges and closes go out only through `li_send_reply` with `bookingNudge` or `bookingClose`.
 
 **Warm follow-up** (you write every word; PoliteReach holds the plan, the timing and the stop rules)

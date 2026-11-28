@@ -43,6 +43,7 @@ Show those answers filled in, each marked with where it came from ("from your we
 11. Their PoliteReach accounts (from `li_list_accounts`), whether each is free or Premium, which offers or ICPs each handles, and which account writes to a second person at the same company. Default: every account handles everything.
 12. Cadence. Default: three messages, the first the day after they accept, a follow-up on day 5, a close on day 12. For people who invited the user: day 2, 7 and 14. Four messages is the most PoliteReach sends.
 13. Booking follow-up pace: days after each message of ours, the last one the close. [2, 5, 10: a nudge 2 days after the link, another 5 days later, a close 10 days after that]
+14. Attendance check: about an hour before a booked call, should PoliteReach send the prospect one short LinkedIn message asking them to confirm they are joining? Yes or no, and in their words if yes ({first} and {time} are filled in). [no; if yes, the default: "Hi {first}, just confirming our call today at {time}. Will you be able to join?"] It is never a meeting link and never a "waiting for you" message after the call starts.
 
 **Round 4, follow-ups**
 
@@ -111,7 +112,7 @@ Do not build anything that sets the sending pace. Invites drip inside a fixed da
 Show the user each of these and do it on their yes:
 
 - `li_list_strategies`, then `li_create_strategy` for each cadence that has none (first step delay 0), and `li_create_icp` for each ICP. An import that names no strategy falls back to a default sequence, not the user's cadence.
-- `li_set_booking_settings` on each account: `bookingUrls` with the link from answer 5 (the account's own link if they differ), and `nudgeScheduleDays` only if answer 13 changed the [2, 5, 10] pace. Routines and nudges only notice a link PoliteReach has.
+- `li_set_booking_settings` on each account: `bookingUrls` with the link from answer 5 (the account's own link if they differ), and `nudgeScheduleDays` only if answer 13 changed the [2, 5, 10] pace. Routines and nudges only notice a link PoliteReach has. On a yes to answer 14, `attendanceCheck: true` and `attendanceText` with their wording (leave it out for the default); on a no, change nothing (it is off). Either way write the answer into `references/company.md` ("Attendance check: yes, wording …" or "Attendance check: no"), so setup never asks it again.
 - `li_suppress_profiles` for the people from answer 3 who came with a profile link (preview first, then `confirmSuppress`), so PoliteReach refuses them at every import and send. Competitors and other categories stay rules in the skill.
 - `li_set_office_hours` on each account for the region in answer 6. Keep the account's own `timezone` (it is also the browser's timezone). Prospects in several zones: `sendWindowMode: "prospect"` (invites 8-11, messages 8-18 in their time). One market: convert its morning into the account's local hours and change only `start` and `end`.
 

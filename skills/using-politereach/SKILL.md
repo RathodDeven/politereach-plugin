@@ -192,4 +192,5 @@ Operator only, not for normal use: `li_trial_watch` (trials and paid grace endin
 - **A security check or sign-in error means stop.** Tell the user to reconnect the account. Never retry around it.
 - **Never guess the account.** With more than one, every write names it. Two matches is a refusal, not a pick.
 - **Relay refusals.** A refusal says why (plan, do-not-contact, limits, paused account). Relay it with any link it carries; never work around it.
+- **Blocker first.** A refusal with `refused` (an error: signed out, security check, paused, trial or subscription over, payment failed; nothing was done) or a reply that starts with `actionNeeded` (the answer follows, but the account cannot work) goes FIRST in your answer: one line on what is wrong and its link, before any numbers. Do not retry a refusal until the user has fixed it. `accountCheck: unreadable` = the account state could not be checked; say so, never call it fine.
 - **Your own accounts only.** At most 4 messages per sequence. A free account drops connection notes.

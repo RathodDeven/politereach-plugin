@@ -11,8 +11,8 @@ Work the whole queue in batches. Every tool here takes a list, so a queue is abo
 
 ## 1. Find what is owed
 
-- `li_replies_to_answer` with `includeThread: true`, once with no account (covers all accounts): people in campaigns who replied, each with the end of their stored thread and its `activeChain` (null = none). Read `truncated`; raise `limit` until it is false.
-- `li_list_conversations` with `onlyNeedsReply: true`, `onlyAddressable: true`, `sinceDays: 30`: catches people never imported into a campaign. A live browser read, one account per call (no account = the default account only): loop over the accounts from `li_list_accounts`. `reachedEnd` false = partial: say so, never "nothing owed".
+- `li_replies_to_answer` with `includeThread: true`, once with no account (covers all accounts): people in campaigns who replied, each with the end of their stored thread and its `activeChain` (null = none). Read `truncated`; raise `limit` until it is false. Its `outsideCampaigns` lists, per account, people in no campaign who wrote last (a new inbound DM) as of the last hourly sweep: name, `profileUrl`, their last message, `seenThroughAt`. Read each one's thread with `li_read_conversation` before drafting, and send their answers in a separate `li_send_reply` per account with `sessionLabel`, never in the queue's batch.
+- `li_list_conversations` with `onlyNeedsReply: true`, `onlyAddressable: true`, `sinceDays: 30`: the live read of people never imported into a campaign, for any account `outsideCampaigns` marks `notSwept` or `unreadable`, or when the user wants up-to-the-minute. A live browser read, one account per call (no account = the default account only): loop over the accounts from `li_list_accounts`. `reachedEnd` false = partial: say so, never "nothing owed".
 
 Merge and dedupe. Ignore threads between the user's own accounts and LinkedIn system messages.
 

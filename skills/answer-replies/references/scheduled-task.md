@@ -40,7 +40,7 @@ SETUP
 3. li_list_accounts. Use the CONFIG accounts; if a name no longer matches, pick the closest. Skip and report any account that is paused or needs signing in again (fix: Reconnect on the PoliteReach Accounts page).
 
 FIND WHAT IS OWED
-4. Per account: li_replies_to_answer with includeThread true and threadMessages 12, AND li_list_conversations with onlyNeedsReply true, onlyAddressable true, sinceDays 30, limit 30. People never imported into a campaign only show up in the second.
+4. Per account: li_replies_to_answer with includeThread true and threadMessages 12, AND li_list_conversations with onlyNeedsReply true, onlyAddressable true, sinceDays 30, limit 30. People never imported into a campaign show up in the first's outsideCampaigns (as of the last hourly sweep) and live in the second. Answer them in their own li_send_reply per account with sessionLabel, never in the queue's batch.
 5. Merge and dedupe. Ignore threads between my own accounts and LinkedIn system messages. Only threads whose last message is 30 days old or newer; leave older ones out of the report entirely.
 6. Read each thread in full first: li_conversation_history, or li_read_conversation with the profileUrl and that account's sessionLabel if nothing is stored.
 

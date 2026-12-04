@@ -12,11 +12,13 @@ Work the whole queue in batches. Every tool here takes a list, so a queue is abo
 ## 1. Find what is owed
 
 - `li_replies_to_answer` with `includeThread: true`, once with no account (covers all accounts): people in campaigns who replied, each with the end of their stored thread and its `activeChain` (null = none). Read `truncated`; raise `limit` until it is false. Its `outsideCampaigns` lists, per account, people in no campaign who wrote last (a new inbound DM) as of the last hourly sweep: name, `profileUrl`, their last message, `seenThroughAt`. Read each one's thread with `li_read_conversation` before drafting, and send their answers in a separate `li_send_reply` per account with `sessionLabel`, never in the queue's batch.
-- `li_list_conversations` with `onlyNeedsReply: true`, `onlyAddressable: true`, `sinceDays: 30`: the live read of people never imported into a campaign, for any account `outsideCampaigns` marks `notSwept` or `unreadable`, or when the user wants up-to-the-minute. A live browser read, one account per call (no account = the default account only): loop over the accounts from `li_list_accounts`. `reachedEnd` false = partial: say so, never "nothing owed".
+- `li_list_conversations` with `onlyNeedsReply: true`, `onlyAddressable: true`, `sinceDays: 30`: the live read of people never imported into a campaign, for any account `outsideCampaigns` marks `notSwept`, `unreadable` or `partial` (never conclude "nobody waiting" for such an account without this read), or when the user wants up-to-the-minute. A live browser read, one account per call (no account = the default account only): loop over the accounts from `li_list_accounts`. `reachedEnd` false = partial: say so, never "nothing owed".
 
 Merge and dedupe. Ignore threads between the user's own accounts and LinkedIn system messages.
 
 Read the full thread before judging: `li_conversation_history`. Only if nothing is stored (an empty result means never read, not never wrote), `li_read_conversation` for that one person, with `profileUrl` and `sessionLabel` so the read is stored for next time. Never one live read per person for the whole queue.
+
+A voice note reads `(sent a voice message, 0:20; transcript unavailable)` and carries `voiceNote` (`durationSeconds`, `transcript`, `transcriptStatus`). It IS a reply. With `transcriptStatus: "unavailable"` nobody knows what they said: never guess or answer its content; tell the user, who listens to it in LinkedIn, and draft only once they say what it was.
 
 ## 2. Decide, one per thread
 

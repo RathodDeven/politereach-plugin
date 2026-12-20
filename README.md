@@ -37,26 +37,37 @@ Then say "Set me up on PoliteReach" to go through the account, your outreach ski
 
 To use the tools without the skills, add a custom connector with the URL `https://mcp.politereach.com/mcp` and sign in. The `li_setup_guide` tool then serves the same setup and routine instructions the skills carry.
 
-### ChatGPT and Codex
+### ChatGPT
 
-The same skills and connector also ship in OpenAI's plugin format ([Agent Plugins](https://agent-plugins.org/)): `plugin.json` and `mcp.json` at the repository root, with the shared `skills/` folder. Nothing is copied: one set of skills serves Claude, ChatGPT and Codex. PoliteReach is not in OpenAI's plugin directory yet.
+ChatGPT needs two parts, both added on chatgpt.com: the PoliteReach connector (the tools) and the PoliteReach skills plugin (the instructions). Developer mode is not needed. Tested on a Free account in December 2026.
 
-**ChatGPT today: add the connector by URL.** This gives ChatGPT the PoliteReach tools without the skills.
+**1. Add the connector**
 
-1. Open **Settings > Security and login** and turn on **Developer mode**. In a Business, Enterprise or Edu workspace, an admin may have to allow it first.
-2. Go to [chatgpt.com/plugins](https://chatgpt.com/plugins) and select **+**.
-3. Name it `PoliteReach`. Under **Connection**, enter `https://mcp.politereach.com/mcp`.
-4. Create it, then sign in with your PoliteReach account when asked (OAuth). Steps from [Connect to ChatGPT](https://developers.openai.com/plugins/deploy/connect-chatgpt).
+1. Open **Plugins** in the sidebar, then **Add > Add custom MCP server**.
+2. Fill in:
+   - Name: `PoliteReach`
+   - Description: leave blank (optional)
+   - Connection: `https://mcp.politereach.com/mcp`
+   - Authentication: OAuth
+   - Tick **I understand and want to continue**.
+3. **Create as a plugin**, then **Connect** and sign in with your PoliteReach email.
 
-What works depends on your ChatGPT plan, per [OpenAI's help center](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt):
+On Business, Enterprise and Edu, an admin may have to do this step or allow it first. With the connector alone you already have every tool: say "Set me up on PoliteReach" and the `li_setup_guide` tool serves the same setup and routine instructions the skills carry.
 
-- **Business, Enterprise and Edu:** full tools, including sending (beta). On Business, only workspace admins and owners can use developer mode.
-- **Pro:** read-only tools. ChatGPT can report on your pipeline and replies, but cannot send, accept or post.
-- Custom connectors work on the web, not in the mobile apps.
+**2. Add the skills**
 
-**ChatGPT Business or Enterprise: import this repository.** A workspace admin can import it under **Workspace settings > Plugins > Import marketplace**. That brings the skills as well as the connector. ChatGPT reads `.claude-plugin/marketplace.json` from this repository and syncs daily ([OpenAI help](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github)). Plugins that use a connector may be marked desktop only.
+1. Get the ChatGPT skills ZIP (`politereach-chatgpt.zip`) from [PoliteReach](https://politereach.com/contact/). Don't unzip it.
+2. **Plugins > Add > Upload plugin archive**, choose the ZIP, then **Add plugin**.
+3. On the PoliteReach skills page, select **Connect**.
+4. In a new chat, type `Set me up on PoliteReach.`
 
-**Codex:**
+The ZIP is built from this repository's skills, reworded where ChatGPT differs from Claude. It holds no connector on purpose: a plugin ZIP with a connector imports as "Open in desktop app" only.
+
+**Updates.** An uploaded ZIP is a copy and does not update itself, and ChatGPT refuses a second upload with the same name. To update the skills, delete the PoliteReach skills plugin, then upload the new ZIP. The connector's tools update by themselves.
+
+**Differences from Claude.** ChatGPT scheduled tasks cannot load a skill, so each routine carries a short MY VOICE block in its prompt. A task may pause until you review an action that sends or changes data; draft mode (the default) makes that rarer. Active tasks are limited by plan (Free and Go 3, at most daily; Plus 5; Business and Edu 10; Pro and Enterprise 15).
+
+### Codex
 
 ```text
 codex plugin marketplace add RathodDeven/politereach-plugin

@@ -77,7 +77,7 @@ Then install **PoliteReach** from the plugin list and sign in. Codex reads `.age
 
 **What the skills do there.** The skills are the same as in Claude. They work the same way once the PoliteReach tools are connected. The skill table below applies to every app. Two notes:
 
-- The five routine skills (`answer-replies`, `inbound-invitations`, `book-agreed-calls`, `schedule-posts`, `keep-warm-leads`) ask your app to create a recurring scheduled task. If your app cannot schedule tasks, run them by hand.
+- The six routine skills (`answer-replies`, `inbound-invitations`, `book-agreed-calls`, `schedule-posts`, `keep-warm-leads`, `sales-navigator`) ask your app to create a recurring scheduled task. If your app cannot schedule tasks, run them by hand.
 - `book-agreed-calls` needs a calendar connector in the same app (Google Calendar, or Microsoft 365 / Outlook calendar) with its list-events and get-event tools allowed. Without it, it records who agreed but cannot tell who booked, so it sends no nudges.
 
 ## Skills
@@ -88,11 +88,13 @@ Then install **PoliteReach** from the plugin list and sign in. Codex reads `.age
 | `get-started` | Connects the connector and your LinkedIn account, checks the account really works, and explains its invite pace and settings. |
 | `outreach-skill-builder` | Interviews you about your company, ICPs and writing voice, then builds your own outreach skill that every other workflow writes with. |
 | `start-outreach` | From LinkedIn profile links: looks each person up, researches what is missing, matches an ICP, writes the whole sequence, shows it to you and launches on your yes. |
+| `sales-navigator` | Reads the lead lists and saved searches in your own Sales Navigator, brings the people into a campaign, and can keep one list or search feeding a campaign with new people. It only reads, a limited number of pages a day. Can run on a schedule. |
 | `answer-replies` | Finds every reply waiting on you, drafts answers, sends the ones you approve, starts the follow-ups for threads left open, and records how each conversation went. Can run on a schedule. |
 | `inbound-invitations` | Screens the invitations people sent you, accepts the ones that fit, and starts a short sequence for them. Can run on a schedule. |
 | `book-agreed-calls` | Tracks who agreed to a call, matches bookings on your calendar, and follows up on the pace you set (nudges, then one polite close). Can run on a schedule. |
 | `keep-warm-leads` | Plans the next few touches for warm people (agreed, no-show, call done, proposal sent), records where each deal stands, logs email, WhatsApp and call touches, and works the daily list of who is due. Can run on a schedule. |
 | `schedule-posts` | Writes posts in your voice and schedules or publishes them on your accounts. Can run on a schedule. |
+| `organic-growth` | Keeps a watchlist of people whose posts you comment on, reads their fresh posts, drafts comments for you to post by hand, and shows how your own posts did. Only for accounts that have it switched on. |
 | `pipeline-check` | Daily digest, campaign progress, who accepted and what goes out next, pending invites, outcomes, and your do-not-contact list. |
 | `queued-messages` | Shows what goes out soon and fixes or holds queued wording before it is sent. |
 

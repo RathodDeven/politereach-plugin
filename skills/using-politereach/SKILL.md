@@ -17,6 +17,7 @@ PoliteReach sends LinkedIn outreach from the user's OWN LinkedIn accounts. You (
 | Research (`li_research_profiles`, `li_enrich_profiles`, `li_enrich_company`) | Lookups left in the research allowance (shared across the owner's accounts) | `li_research_profiles` with `estimateOnly` first. Out of lookups: say so; `li_contact_dossier` still reads stored research for free |
 | Booking check (who booked), and the nudges that depend on it | A calendar connector in the SAME app: Google Calendar, or Microsoft 365 / Outlook calendar (a Calendly or Cal.com connector that lists bookings also works). Its list-events and get-event tools must be allowed | Tell the user to connect their calendar in the app's connector settings. Until then, record who agreed but say you cannot tell who booked, and send no nudges. Never guess |
 | Booking nudges | The account's booking link, set with `li_set_booking_settings` (`bookingUrls`; the pace is `nudgeScheduleDays`) | Ask for the link and set it on a yes. Without it no link is noticed as sent |
+| People from Sales Navigator | A LinkedIn account that itself has Sales Navigator | Say so. `li_search_leads` finds people without it, for lookups |
 | Warm follow-ups (chains, stages, the warm queue) | Nothing beyond the connector. An email connector in the same app (Gmail, Outlook…) only for email steps | No email connector: email steps come to the user as text to send themselves, then `li_log_touch`. Never suggest one to a user who follows up on LinkedIn only |
 | Routines that run on their own | The app's scheduled-tasks feature (claude.ai and Cowork: **Scheduled**; Claude Code: `/schedule`; ChatGPT: tasks), with the tools set to always allow | Run the routine by hand when the user asks |
 | Writing in the user's voice | The user's own outreach skill | The `outreach-skill-builder` skill |
@@ -28,11 +29,13 @@ PoliteReach itself never connects to a calendar or a mailbox, and never sends em
 - Set up, connect or reconnect, account health: `get-started`. Everything in one go (account, outreach skill, routines): its `references/setup-sequence.md`.
 - Build the user's voice, ICPs and offers: `outreach-skill-builder`.
 - Reach out to people from LinkedIn links, or split a list into test arms: `start-outreach`.
+- Lead lists and saved searches in the user's Sales Navigator, or one that keeps a campaign supplied: `sales-navigator`.
 - Replies waiting on the user, outcomes, the follow-up chain after each reply: `answer-replies`.
 - Warm leads after a reply, a call or a proposal: follow-up chains, deal stages, email and call touches, the daily warm queue: `keep-warm-leads`.
 - Invitations people sent the user: `inbound-invitations`.
 - Who agreed to a call, who booked, nudges, how a call went: `book-agreed-calls`.
 - Posts now or later, a content calendar: `schedule-posts`.
+- Comments on other people's posts, a watchlist, how the user's own posts did: `organic-growth`. Only for accounts that have it switched on: `li_organic_settings` says so for free, so check before offering it.
 - How things are going, pending invites, do-not-contact: `pipeline-check`.
 - What goes out soon, fixing queued wording: `queued-messages`.
 
@@ -57,7 +60,7 @@ The server keeps it so: `li_track_booking`, a new `li_mark_booked` and a dated `
 Every account-scoped tool takes `sessionLabel` (label, LinkedIn name, slug or member id from `li_list_accounts`). "Preview until" a flag means the call is a dry run until that flag is true. Plan and lookups left are in `li_list_accounts` (`plan`, `enrichment`).
 
 **Setup**
-- `li_setup_guide`: the same setup and routine instructions these skills carry, served by the connector, so an assistant without the plugin can follow them too. No `step` = the whole sequence; `account`, `outreach_skill`, `replies`, `invitations`, `bookings`, `posts`, `warm`, `follow_up`, `start_outreach` = one part. Either the skill or this tool is fine.
+- `li_setup_guide`: the same setup and routine instructions these skills carry, served by the connector, so an assistant without the plugin can follow them too. No `step` = the whole sequence; `account`, `outreach_skill`, `replies`, `invitations`, `bookings`, `posts`, `warm`, `sales_navigator`, `follow_up`, `start_outreach` = one part. Either the skill or this tool is fine.
 
 **Accounts and health**
 - `li_list_accounts`: every account with tier, invite pace, hours, booking settings, plan, research allowance, invite notes this month (`inviteNotes`) and any hold on new invites (`inviteHold`: LinkedIn's weekly limit `WEEKLY_LIMIT`, the invite breaker, or `UNREADABLE`). `invitePace.weeklyCap` is the enforced ceiling; `learnedWeeklyCap`/`learnedAt` (null unless it binds) = lowered after LinkedIn's own weekly-limit refusal, only ever lower, climbing about 10% a week after 2 weeks (our policy). `autoWithdraw.lastRun` is the last cleanup run. Start here.
@@ -152,10 +155,22 @@ Every account-scoped tool takes `sessionLabel` (label, LinkedIn name, slug or me
 - `li_warm_due`: the warm leads whose next touch is due, most overdue first, each with `reasons` (`chain_step_due`, `next_step_date`, `they_wrote_last`, `quiet`), the due step's text, last touch per channel, and `unreadStreak` (no read receipt on our last messages: never call it unread). Read `truncated`; unreadable is not empty.
 
 **Posts**
-- `li_schedule_post`: post at an exact time the user chose. Cancellable until it goes out. `accountHold` in the reply = that account cannot post now; relay its link.
+- `li_schedule_post`: post at an exact time the user chose. With a `mediaId`, a preview until `confirmPost`. Cancellable until it goes out. `accountHold` in the reply = that account cannot post now; relay its link.
 - `li_create_post`: publish now. Preview until `confirmPost`.
-- `li_scheduled_posts`: queued and recent posts; failed ones carry the reason.
+- `li_upload_media`: a one-time link to upload one photo, GIF or video for a post. Uploading posts nothing.
+- `li_uploaded_media`: files uploaded for posts, and whether each can still be used.
+- `li_scheduled_posts`: queued and recent posts with the file each carries; failed ones carry the reason.
 - `li_cancel_scheduled_post`: cancel one not yet published. A published post stays.
+
+**Organic growth** (only where it is switched on; comments the user posts by hand; nothing here publishes)
+- `li_watchlist`: the people one account comments on in public. No account of the team invites or messages them, except to answer a message they sent.
+- `li_add_to_watchlist`: add people. Somebody with live outreach is not added until the user agrees to `stopOutreach`. `li_remove_from_watchlist`: take people off.
+- `li_watchlist_feed`: their stored posts, newest first. Free. Read `note`: a failed read is not "nobody posted".
+- `li_refresh_watchlist_feed`: read new posts now. Uses lookups (1 per 5 people, 1 per 2 new posts); shows the cost until `confirm`.
+- `li_save_reply_draft`: put a comment on the Reply desk for the user to post by hand. `li_reply_drafts`: read the desk. `li_mark_reply_draft`: record done (their word), skipped or open.
+- `li_own_post_stats`: the user's own posts at 2h, 24h and 48h, and followers per day. Free. A `missing` reading is not 0.
+- `li_refresh_own_post_stats`: read them now. Uses lookups; shows the cost until `confirm`. `li_set_post_impressions`: store impressions the user read off LinkedIn.
+- `li_organic_settings`: the scheduled reads and their credits a month. `li_set_organic_schedule`: change them; a higher cost needs `confirm`.
 
 **Reporting**
 - `li_daily_digest`: one account's day; a blocked account leads.
@@ -176,11 +191,22 @@ Every account-scoped tool takes `sessionLabel` (label, LinkedIn name, slug or me
 - `li_resolve_profile_url`: any spelling of a person (vanity, `ACoAA…` member id, `ACwAA…` search id) → public profile URL, member id and search id. Cache free, then 1 lookup, then the account's browser. Read-only; rarely needed, since every tool resolves search ids itself.
 - `li_fetch_posts`: a person's latest posts (up to 2, reposts excluded). 1 lookup per person not read in the last 3 days. `no_posts` is not `unreadable`. Only a post with `reactable: true` can be an `engagePostUrl`.
 
+**Sales Navigator** (only reads; pages per account per day are limited on purpose, our policy and not a setting)
+- `li_sales_nav_sources`: the account's lead lists and saved searches, with ids. Returns a job id; read it with `li_job_result`. Uses pages.
+- `li_sales_nav_leads`: the people in one list (`listId`), saved search (`savedSearchId`) or pasted search address (`searchUrl`), 25 a page, up to 200 a call. Returns a job id. No lookups. `reachedEnd: false` = more people than were read. Each `profileUrl` goes into every other tool as it is.
+- `li_sales_nav_feeds`: the sources that keep campaigns supplied, their counts and what stopped them; per account, whether it has Sales Navigator, the pages left today, any `hold`, and `waitingBecause` = why nothing is read now. Free, opens nothing.
+- `li_set_sales_nav_feed`: make one list or saved search feed one campaign, or change it (`feedId`; `enabled: false` stops it). Preview until `confirm`: relay it and wait for the yes. `mode: "draft"` = new people wait for you to write to them; `"auto"` = they are added by themselves with the approved `copy`, 1 lookup each.
+- `li_check_sales_nav_feed`: check one source now instead of at its next daily check. Returns a job id. Uses pages, so only when the user asks.
+- `li_clear_sales_nav_hold`: let an account read Sales Navigator again after LinkedIn asked it to slow down. Only on the user's word: asked again right after, the next wait is longer.
+- `li_remove_sales_nav_feed`: forget a source and everybody it has seen. Preview until `confirm`. People already added stay in their campaign.
+- `li_sales_nav_feed_leads`: who a source found. `status: "waiting_draft"` = write to them, then `li_ingest_prospects` into `feed.campaignId`. Read `truncated`.
+- `li_skip_sales_nav_leads`: take people out of a source for good, with a reason. Not the do-not-contact list.
+
 **Engagement**
 - `li_react_to_post`: react (Like by default) to one post from a named account. Preview until `confirmReact`. Shares the account's daily reaction cap with campaigns. A timeout returns a job id: never react again.
 - In a campaign, `engagePostUrl` on `li_ingest_prospects` reacts to that post first; the invite then follows about a day later, in the person's own morning window (or the account's sending hours; 18-30 hours with no window to aim at). Copy may say you liked their post only on such a row: a message or note claiming a like that did not land is held (message) or left off (note), never reworded.
 
-Operator only, not for normal use: `li_trial_watch` (trials and paid grace ending soon, accounts stuck on a sign-in or security check, users who never launched a campaign, invited users who never connected LinkedIn, recent cancellations and why; read-only), `li_host_health`, `li_selector_canary`, `li_proxies`, `li_check_proxy`, `li_set_account_proxy`, `li_set_user_default_proxy`, `li_set_team_billing`, `li_set_default_pricing_tier`, `li_set_team_complimentary`, `li_set_account_complimentary`, `li_set_team_discount` (a discount on a not-yet-subscribed team's first months, emailed to them; refused for a team that already pays), `li_set_trial_end_offer` (the automatic last offer after a trial), `li_hold_sending` (pauses every LinkedIn write on every account, at most 24 hours).
+Operator only, not for normal use: `li_trial_watch` (trials and paid grace ending soon, accounts stuck on a sign-in or security check, users who never launched a campaign, invited users who never connected LinkedIn, recent cancellations and why; read-only), `li_host_health`, `li_selector_canary`, `li_proxies`, `li_check_proxy`, `li_set_account_proxy`, `li_set_user_default_proxy`, `li_set_team_billing`, `li_gst_invoices` (a tax month's GST invoices for GSTR-1, payments whose invoice waits for details, the start date), `li_set_team_gst_details` (the name, GSTIN, address and state on a customer's GST invoices), `li_set_default_pricing_tier`, `li_set_team_complimentary`, `li_set_account_complimentary`, `li_set_team_discount` (a discount on a not-yet-subscribed team's first months, emailed to them; refused for a team that already pays), `li_set_trial_end_offer` (the automatic last offer after a trial), `li_set_team_organic` (switches organic growth on for a customer), `li_hold_sending` (pauses every LinkedIn write on every account, at most 24 hours).
 
 ## Ground rules, everywhere
 

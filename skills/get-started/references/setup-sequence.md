@@ -20,15 +20,16 @@ Every routine writes in the user's voice and judges fit against their ICPs, so t
 
 ## 3. The routines
 
-All optional. Offer the five in one question the user can answer with several picks (a multi-select when the ask-with-options tool allows it; otherwise one numbered line each, "which numbers?"):
+All optional. Offer the five, and the sixth only when `li_list_accounts` shows an account with `salesNavigator.has: true`, in one question the user can answer with several picks (a multi-select when the ask-with-options tool allows it; otherwise one numbered line each, "which numbers?"):
 
 1. Replies: drafts answers by default, or sends the clear ones, starts the follow-ups for threads left open and flags the rest; works best with a calendar connected (default every 2 hours, 10:00 to 20:00).
 2. Invitations: shortlists the people who invited the user and fit an ICP by default, or accepts them and starts a short sequence (default 09:00).
 3. Bookings: checks who booked after agreeing to a call, then drafts the nudges and the close by default, or sends them; after a call, asks how it went. Needs a calendar connected in this app (default 11:20, 15:20 and 19:20).
 4. Posts: writes LinkedIn posts in the user's voice and shows drafts first by default, or schedules them (default planned Sunday and Wednesday).
 5. Warm follow-ups: every morning, lists the warm leads whose next touch is due (a follow-up chain step, a next-step date, someone who wrote last, someone gone quiet) with a draft for each, or sends the chain steps they already approved (default daily 09:30).
+6. Sales Navigator leads (only with a LinkedIn account that has Sales Navigator): follows a lead list, a saved search or a search link of theirs, finds the new people every day, and researches and writes to each one, drafts first by default (default weekdays 10:15).
 
-Set up only the ones they pick, one at a time: each has its own short interview, then creates its scheduled task. Use `answer-replies`, `inbound-invitations`, `book-agreed-calls`, `schedule-posts` and `keep-warm-leads`, each at its `references/scheduled-task.md`. If this app has no scheduled tasks, say so and offer to run a routine's TASK PROMPT once, by hand, in this conversation instead. None picked is fine: every routine can be run by hand later.
+Set up only the ones they pick, one at a time: each has its own short interview, then creates its scheduled task. Use `answer-replies`, `inbound-invitations`, `book-agreed-calls`, `schedule-posts`, `keep-warm-leads` and `sales-navigator`, each at its `references/scheduled-task.md`. If this app has no scheduled tasks, say so and offer to run a routine's TASK PROMPT once, by hand, in this conversation instead. None picked is fine: every routine can be run by hand later.
 
 ## 4. Wrap up
 
